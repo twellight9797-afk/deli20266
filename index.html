@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deli Tracker Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            padding: 15px;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: #1e293b;
+            padding: 24px;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid #334155;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            font-weight: 800;
+            background: linear-gradient(45deg, #38bdf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: 0.5px;
+        }
+
+        .header p {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        /* Dashboard Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .stats-card {
+            padding: 12px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+        }
+
+        .stats-card.full-width {
+            grid-column: span 2;
+            background: linear-gradient(135deg, #ec4899, #d946ef); /* ပိုမိုက်တဲ့ Pink/Purple ဝင်ငွေပြကတ် */
+        }
+
+        .card-blue { background: linear-gradient(135deg, #0284c7, #0369a1); }
+        .card-green { background: linear-gradient(135deg, #059669, #047857); }
+        .card-red { background: linear-gradient(135deg, #b91c1c, #991b1b); }
+
+        .stats-card .label {
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #f1f5f9;
+        }
+
+        .stats-card .count {
+            font-size: 22px;
+            font-weight: 800;
+            margin-top: 5px;
+            color: #ffffff;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 13px;
+            color: #94a3b8;
+            font-weight: 500;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid #475569;
+            border-radius: 10px;
+            color: #fff;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: #38bdf8;
+            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.2);
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+
+        .btn-primary { background: #34d399; color: #0f172a; margin-bottom: 12px;}
+        .btn-primary:hover { background: #059669; color: #fff; }
+        
+        .btn-view-records { background: #6366f1; color: white; margin-bottom: 12px;}
+        .btn-view-records:hover { background: #4f46e5; }
+
+        .btn-secondary { background: #475569; color: #f8fafc; }
+        .btn-secondary:hover { background: #64748b; }
+
+        /* Popup Modal စတိုင်လ် */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            background-color: rgba(15, 23, 42, 0.85); 
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background-color: #1e293b;
+            margin: 10% auto; 
+            padding: 20px;
+            border: 1px solid #475569;
+            width: 90%;
+            max-width: 550px;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 10px;
+        }
+
+        .modal-header h2 {
+            font-size: 18px;
+            color: #38bdf8;
+        }
+
+        .close-btn {
+            color: #94a3b8;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover { color: #f87171; }
+
+        .table-container {
+            background: #0f172a;
+            border-radius: 12px;
+            overflow-x: auto;
+            border: 1px solid #334155;
+            max-height: 350px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 11px;
+            min-width: 450px;
+        }
+
+        th {
+            background: #1e293b;
+            padding: 12px 6px;
+            color: #94a3b8;
+            font-weight: 600;
+            border-bottom: 1px solid #334155;
+            position: sticky;
+            top: 0;
+        }
+
+        td {
+            padding: 10px 6px;
+            border-bottom: 1px solid #1e293b;
+            color: #e2e8f0;
+        }
+
+        .no-data {
+            padding: 20px;
+            text-align: center;
+            color: #64748b;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <div class="header">
+        <h1>DELI TRACKER PRO</h1>
+        <p>ဝင်ငွေ၊ ထွက်ငွေနှင့် အသားတင်အမြတ်မှတ်တမ်း</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stats-card full-width">
+            <div class="label">🏁 ယနေ့ အသားတင်အမြတ်စစ်စစ် (Net Profit)</div>
+            <div class="count" id="netProfit">0 ကျပ်</div>
+        </div>
+        <div class="stats-card card-blue">
+            <div class="label">စုစုပေါင်း အခေါက်ရေ</div>
+            <div class="count" id="totalTrips">0 ခေါက်</div>
+        </div>
+        <div class="stats-card card-green">
+            <div class="label">ကိုယ့်ဝေစု (၆၀%)</div>
+            <div class="count" id="myShare">0 ကျပ်</div>
+        </div>
+    </div>
+
+    <div class="form-group">
+        <label>ရက်စွဲ</label>
+        <input type="date" id="date">
+    </div>
+    <div class="form-group">
+        <label>သွားခဲ့သည့် နေရာ / ရပ်ကွက်</label>
+        <input type="text" id="location" placeholder="ဥပမာ - ရပ်ကွက် (၅)၊ လားရှိုး">
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label>အခေါက်ရေ</label>
+            <input type="number" id="trips" value="1" min="1">
+        </div>
+        <div class="form-group">
+            <label>Deli ခ စုစုပေါင်း (ကျပ်)</label>
+            <input type="number" id="amount" placeholder="ဥပမာ - 3000" min="0">
+        </div>
+    </div>
+
+    <div class="form-row">
+        <div class="form-group">
+            <label>⛽ ဆီဖိုးစရိတ် (ကျပ်)</label>
+            <input type="number" id="fuel" placeholder="မရှိရင် ကျော်သွားပါ" min="0">
+        </div>
+        <div class="form-group">
+            <label>🛠️ ဆိုင်ကယ်ပြင်စရိတ် (ကျပ်)</label>
+            <input type="number" id="repair" placeholder="မရှိရင် ကျော်သွားပါ" min="0">
+        </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="addRecord()">➕ မှတ်တမ်းသွင်းမယ်</button>
+    <button class="btn btn-view-records" onclick="openModal()">📜 မှတ်တမ်းအားလုံးကြည့်မယ်</button>
+
+</div>
+
+<div id="recordsModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>Deli မှတ်တမ်းဇယားကွက်</h2>
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+        </div>
+        
+        <div class="table-container">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ရက်စွဲ</th>
+                        <th>နေရာ</th>
+                        <th style="text-align: center;">ခေါက်</th>
+                        <th style="text-align: right;">၆၀% ရငွေ</th>
+                        <th style="text-align: right;">ဆီဖိုး</th>
+                        <th style="text-align: right;">ပြင်စရိတ်</th>
+                        <th style="text-align: center;">ဖျက်</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody">
+                    </tbody>
+            </table>
+            <div id="noDataMessage" class="no-data">မှတ်တမ်းများ မရှိသေးပါ။</div>
+        </div>
+
+        <div style="margin-top: 15px; display: flex; gap: 10px;">
